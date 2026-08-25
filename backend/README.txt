@@ -1,15 +1,28 @@
-LUNE Render patch
+LUNE Low-Memory RAG Patch
 
-Copy these files into the CURRENT backend folder:
-- app/main.py -> replace existing app/main.py
-- .gitignore -> add at backend root
-- .python-version -> add at backend root
-- render.yaml -> add at backend root
+Why:
+Render 512 MB was running out of memory while loading ONNX embedding models.
 
-Do NOT upload your .env or .venv folder to GitHub.
-The .gitignore in this patch prevents that.
+What this patch does:
+- Removes FastEmbed / ONNX / local embedding models entirely.
+- Uses a tiny BM25-style lexical retriever written with Python stdlib.
+- Keeps Groq as the answer-generation LLM.
+- Keeps Shopify sync and product cards.
+- Includes a few Arabic-to-English fashion query expansions.
+- Requires no paid embedding API and uses much less RAM.
 
-Render notes:
-- AUTO_SYNC_ON_STARTUP=true rebuilds the local SQLite RAG index if the filesystem is empty after a cold start.
-- The Render build command pre-downloads/caches the local embedding model in the deployed image.
-- Secret values are entered in Render, not committed to GitHub.
+Copy into backend:
+- app/db.py
+- app/rag.py
+- requirements.txt
+- render.yaml (optional source config)
+
+Then commit/push.
+
+Render Build Command MUST be:
+pip install -r requirements.txt
+
+Render Start Command:
+uvicorn app.main:app --host 0.0.0.0 --port $PORT
+
+The old LOCAL_EMBED_MODEL environment variable can be deleted or left there; this patch ignores it.

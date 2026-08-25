@@ -1,12 +1,9 @@
 from __future__ import annotations
 
-from functools import lru_cache
-
-from fastembed import TextEmbedding
 from openai import OpenAI
 
 from .config import settings
-from .db import replace_documents, search_by_embedding
+from .db import replace_documents, search_lexical
 from .shopify import build_source_documents
 
 SYSTEM_INSTRUCTIONS = """
@@ -31,42 +28,19 @@ def client() -> OpenAI:
         base_url="https://api.groq.com/openai/v1",
     )
 
-@lru_cache(maxsize=1)
-def embedding_model() -> TextEmbedding:
-    return TextEmbedding(model_name=settings.local_embed_model)
-
-def embed_texts(texts: list[str]) -> list[list[float]]:
-    if not texts:
-        return []
-    vectors = embedding_model().embed(texts)
-    return [vector.tolist() for vector in vectors]
-
-def embed_one(text: str) -> list[float]:
-    return embed_texts([text])[0]
-
 async def sync_shopify_to_index() -> int:
     docs = await build_source_documents()
-
-    all_embeddings: list[list[float]] = []
-    batch_size = 64
-    for i in range(0, len(docs), batch_size):
-        batch = docs[i:i + batch_size]
-        all_embeddings.extend(embed_texts([d["text"] for d in batch]))
-
-    for doc, embedding in zip(docs, all_embeddings):
-        doc["embedding"] = embedding
-
     return replace_documents(docs)
 
-def retrieve(message: str, top_k: int = 7) -> list[dict]:
-    return search_by_embedding(embed_one(message), top_k=top_k)
+def retrieve(message: str, top_k: int = 8) -> list[dict]:
+    return search_lexical(message, top_k=top_k)
 
 def _context_block(results: list[dict]) -> str:
     parts = []
     for i, r in enumerate(results, 1):
         parts.append(
-            f"[SOURCE {i}] type={r['source_type']} title={r['title']} url={r.get('url') or ''}\n"
-            f"{r['text']}"
+            f"[SOURCE {i}] type={r['source_type']} title={r['title']} "
+            f"url={r.get('url') or ''}\n{r['text']}"
         )
     return "\n\n".join(parts)
 
@@ -117,13 +91,15 @@ Answer the customer using the store context. If recommending products, mention o
             continue
         seen.add(r["source_id"])
         m = r["metadata"]
-        product_cards.append({
-            "title": r["title"],
-            "url": r.get("url"),
-            "image": m.get("image"),
-            "price": m.get("price"),
-            "available": m.get("available"),
-        })
+        product_cards.append(
+            {
+                "title": r["title"],
+                "url": r.get("url"),
+                "image": m.get("image"),
+                "price": m.get("price"),
+                "available": m.get("available"),
+            }
+        )
         if len(product_cards) >= 3:
             break
 

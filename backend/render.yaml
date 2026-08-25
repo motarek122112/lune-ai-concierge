@@ -2,10 +2,7 @@ services:
   - type: web
     name: lune-ai-concierge
     runtime: python
-    plan: free
-    buildCommand: >-
-      pip install -r requirements.txt &&
-      python -c "from app.rag import embedding_model; embedding_model(); print('Embedding model cached')"
+    buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
@@ -13,8 +10,6 @@ services:
         value: 3.12.10
       - key: GROQ_CHAT_MODEL
         value: openai/gpt-oss-20b
-      - key: LOCAL_EMBED_MODEL
-        value: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
       - key: SHOPIFY_STORE_DOMAIN
         value: lune1egy.myshopify.com
       - key: SHOPIFY_PUBLIC_STORE_URL
