@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import os
+import logging
+
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -8,7 +11,10 @@ from .config import settings
 from .db import init_db, document_count
 from .rag import answer, sync_shopify_to_index
 
-app = FastAPI(title="LUNE RAG Concierge API", version="0.1.0")
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("lune")
+
+app = FastAPI(title="LUNE RAG Concierge API", version="0.2.0")
 
 allow_credentials = "*" not in settings.allowed_origins
 app.add_middleware(
@@ -30,8 +36,27 @@ class ChatRequest(BaseModel):
     page_title: str | None = None
 
 @app.on_event("startup")
-def startup() -> None:
+async def startup() -> None:
     init_db()
+
+    auto_sync = os.getenv("AUTO_SYNC_ON_STARTUP", "true").strip().lower() in {
+        "1", "true", "yes", "on"
+    }
+
+    if auto_sync and document_count() == 0:
+        try:
+            logger.info("RAG index is empty. Syncing Shopify data on startup...")
+            count = await sync_shopify_to_index()
+            logger.info("Shopify RAG sync complete: %s documents indexed.", count)
+        except Exception:
+            logger.exception(
+                "Automatic Shopify sync failed. "
+                "The API will still start, but chat will return 503 until /api/sync succeeds."
+            )
+
+@app.get("/")
+def root() -> dict:
+    return {"ok": True, "service": "LUNE AI Concierge"}
 
 @app.get("/health")
 def health() -> dict:
