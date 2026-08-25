@@ -1,0 +1,247 @@
+.lune-ai {
+  --lune-ink: #1a1511;
+  --lune-espresso: #3f281b;
+  --lune-bronze: #8a5a38;
+  --lune-cream: #f5eadc;
+  --lune-paper: #fbf7f1;
+  --lune-line: rgba(63, 40, 27, .18);
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 2147482000;
+  font-family: var(--font-body-family, Arial, sans-serif);
+}
+
+.lune-ai__launcher {
+  height: 54px;
+  padding: 0 19px 0 8px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 999px;
+  background: rgba(47, 28, 18, .94);
+  color: var(--lune-cream);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 16px 42px rgba(25, 13, 7, .25);
+  backdrop-filter: blur(16px);
+  cursor: pointer;
+}
+
+.lune-ai__launcher-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-heading-family, Georgia, serif);
+  font-size: 23px;
+  background: linear-gradient(145deg, #d4a977, #8b5b38);
+  color: #1d140e;
+}
+
+.lune-ai__launcher-label {
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.lune-ai__panel {
+  position: absolute;
+  right: 0;
+  bottom: 68px;
+  width: min(390px, calc(100vw - 28px));
+  height: min(650px, calc(100vh - 120px));
+  display: none;
+  grid-template-rows: auto 1fr auto auto auto;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 22px;
+  background:
+    linear-gradient(rgba(245,234,220,.93), rgba(245,234,220,.93)),
+    radial-gradient(circle at 80% 0%, #d5a875, transparent 46%);
+  color: var(--lune-ink);
+  box-shadow: 0 28px 70px rgba(30, 17, 10, .30);
+  backdrop-filter: blur(24px);
+}
+
+.lune-ai.is-open .lune-ai__panel { display: grid; }
+
+.lune-ai__header {
+  padding: 22px 22px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--lune-line);
+}
+
+.lune-ai__eyebrow {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .24em;
+  color: var(--lune-bronze);
+}
+
+.lune-ai__title {
+  margin: 3px 0 0;
+  font-family: var(--font-heading-family, Georgia, serif);
+  font-weight: 400;
+  font-size: 27px;
+  line-height: 1;
+}
+
+.lune-ai__close {
+  border: 0;
+  background: transparent;
+  color: var(--lune-ink);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lune-ai__messages {
+  padding: 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.lune-ai__message {
+  display: flex;
+  margin: 0 0 13px;
+}
+
+.lune-ai__message--user { justify-content: flex-end; }
+
+.lune-ai__bubble {
+  max-width: 88%;
+  padding: 12px 14px;
+  border-radius: 15px 15px 15px 4px;
+  background: rgba(255,255,255,.66);
+  border: 1px solid rgba(63,40,27,.10);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.lune-ai__message--user .lune-ai__bubble {
+  border-radius: 15px 15px 4px 15px;
+  background: var(--lune-espresso);
+  color: var(--lune-cream);
+  border-color: var(--lune-espresso);
+}
+
+.lune-ai__products {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  width: 100%;
+}
+
+.lune-ai__product {
+  display: grid;
+  grid-template-columns: 62px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px;
+  text-decoration: none;
+  color: inherit;
+  background: rgba(255,255,255,.58);
+  border: 1px solid rgba(63,40,27,.10);
+  border-radius: 12px;
+}
+
+.lune-ai__product img {
+  width: 62px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #e3d3c2;
+}
+
+.lune-ai__product-title {
+  font-family: var(--font-heading-family, Georgia, serif);
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+.lune-ai__product-price {
+  margin-top: 5px;
+  font-size: 10px;
+  opacity: .7;
+}
+
+.lune-ai__product-arrow { font-size: 18px; }
+
+.lune-ai__suggestions {
+  display: flex;
+  gap: 7px;
+  padding: 0 18px 12px;
+  overflow-x: auto;
+}
+
+.lune-ai__suggestions button {
+  flex: 0 0 auto;
+  border: 1px solid var(--lune-line);
+  background: rgba(255,255,255,.4);
+  color: var(--lune-espresso);
+  border-radius: 999px;
+  padding: 8px 10px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.lune-ai__form {
+  margin: 0 14px 12px;
+  display: grid;
+  grid-template-columns: 1fr 44px;
+  gap: 8px;
+  align-items: end;
+  padding: 7px;
+  border: 1px solid rgba(63,40,27,.16);
+  background: rgba(255,255,255,.68);
+  border-radius: 17px;
+}
+
+.lune-ai__input {
+  width: 100%;
+  min-height: 40px;
+  max-height: 110px;
+  resize: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--lune-ink);
+  padding: 10px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.lune-ai__send {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--lune-espresso);
+  color: var(--lune-cream);
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.lune-ai__send:disabled { opacity: .45; cursor: wait; }
+
+.lune-ai__status {
+  min-height: 17px;
+  padding: 0 18px 12px;
+  color: rgba(26,21,17,.58);
+  font-size: 10px;
+}
+
+@media (max-width: 749px) {
+  .lune-ai { right: 14px; bottom: 14px; }
+  .lune-ai__panel {
+    position: fixed;
+    inset: 12px;
+    width: auto;
+    height: auto;
+    bottom: 12px;
+  }
+}

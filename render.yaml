@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: lune-ai-concierge
+    runtime: python
+    plan: free
+    buildCommand: >-
+      pip install -r requirements.txt &&
+      python -c "from app.rag import embedding_model; embedding_model(); print('Embedding model cached')"
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: GROQ_CHAT_MODEL
+        value: openai/gpt-oss-20b
+      - key: LOCAL_EMBED_MODEL
+        value: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+      - key: SHOPIFY_STORE_DOMAIN
+        value: lune1egy.myshopify.com
+      - key: SHOPIFY_PUBLIC_STORE_URL
+        value: https://lune1egy.myshopify.com
+      - key: SHOPIFY_API_VERSION
+        value: 2026-07
+      - key: AUTO_SYNC_ON_STARTUP
+        value: "true"
+      - key: ALLOWED_ORIGINS
+        value: "*"
+      - key: SQLITE_PATH
+        value: ./lune_rag.sqlite3
+      - key: GROQ_API_KEY
+        sync: false
+      - key: SHOPIFY_CLIENT_ID
+        sync: false
+      - key: SHOPIFY_CLIENT_SECRET
+        sync: false
+      - key: SYNC_SECRET
+        sync: false

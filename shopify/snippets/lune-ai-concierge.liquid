@@ -1,0 +1,61 @@
+{% comment %}
+  LUNE AI Concierge
+  1) Change the API URL below after deploying the FastAPI backend.
+  2) Render this snippet once in layout/theme.liquid, just before </body>:
+     {% render 'lune-ai-concierge' %}
+{% endcomment %}
+
+{% assign lune_ai_api_url = 'https://YOUR-BACKEND-DOMAIN/api/chat' %}
+
+<link rel="stylesheet" href="{{ 'lune-ai-concierge.css' | asset_url }}">
+
+<div
+  id="LuneAIConcierge"
+  class="lune-ai"
+  data-api-url="{{ lune_ai_api_url }}"
+  data-store-name="{{ shop.name | escape }}"
+>
+  <button class="lune-ai__launcher" type="button" aria-label="Open LUNE Concierge" aria-expanded="false">
+    <span class="lune-ai__launcher-mark">L</span>
+    <span class="lune-ai__launcher-label">Concierge</span>
+  </button>
+
+  <section class="lune-ai__panel" aria-hidden="true" aria-label="LUNE AI Concierge">
+    <header class="lune-ai__header">
+      <div>
+        <div class="lune-ai__eyebrow">LUNE</div>
+        <h2 class="lune-ai__title">Personal Concierge</h2>
+      </div>
+      <button class="lune-ai__close" type="button" aria-label="Close chatbot">×</button>
+    </header>
+
+    <div class="lune-ai__messages" aria-live="polite">
+      <div class="lune-ai__message lune-ai__message--assistant">
+        <div class="lune-ai__bubble">
+          Welcome to LUNE. Ask me about a piece, styling, collections, or store policies.
+        </div>
+      </div>
+    </div>
+
+    <div class="lune-ai__suggestions">
+      <button type="button" data-prompt="Recommend a complete quiet-luxury outfit.">Style an outfit</button>
+      <button type="button" data-prompt="What are the newest pieces?">New arrivals</button>
+      <button type="button" data-prompt="What is your return policy?">Returns</button>
+    </div>
+
+    <form class="lune-ai__form">
+      <textarea
+        class="lune-ai__input"
+        rows="1"
+        maxlength="2000"
+        placeholder="Ask LUNE..."
+        aria-label="Message LUNE Concierge"
+      ></textarea>
+      <button class="lune-ai__send" type="submit" aria-label="Send message">→</button>
+    </form>
+
+    <div class="lune-ai__status" role="status"></div>
+  </section>
+</div>
+
+<script src="{{ 'lune-ai-concierge.js' | asset_url }}" defer></script>
